@@ -2,14 +2,13 @@
 
 # from django.shortcuts import render
 # from django.http import HttpResponseRedirect, HttpResponse
-# from django.contrib.auth.models import User
 # from django.shortcuts import get_object_or_404, render, redirect
-# from django.contrib.auth import logout
 # from django.contrib import messages
 # from datetime import datetime
 
 from django.http import JsonResponse
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth.models import User
 import logging
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -39,13 +38,36 @@ def login_user(request):
     return JsonResponse(data)
 
 # Create a `logout_request` view to handle sign out request
-# def logout_request(request):
-# ...
+def logout_request(request):
+    # End the current session and return an empty username
+    logout(request)
+    return JsonResponse({"userName": ""})
 
 # Create a `registration` view to handle sign up request
-# @csrf_exempt
-# def registration(request):
-# ...
+@csrf_exempt
+def registration(request):
+    data = json.loads(request.body)
+    username = data.get('userName')
+    password = data.get('password')
+    if not username or not password:
+        return JsonResponse(
+            {"error": "Username and password are required"}, status=400)
+
+    if User.objects.filter(username=username).exists():
+        return JsonResponse(
+            {"userName": username, "error": "Already Registered"})
+
+    # Create the user and log them in
+    user = User.objects.create_user(
+        username=username,
+        password=password,
+        first_name=data.get('firstName', ''),
+        last_name=data.get('lastName', ''),
+        email=data.get('email', ''),
+    )
+    logger.info("Registered new user %s", username)
+    login(request, user)
+    return JsonResponse({"userName": username, "status": "Authenticated"})
 
 # # Update the `get_dealerships` view to render the index page with
 # a list of dealerships
