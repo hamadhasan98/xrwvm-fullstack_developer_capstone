@@ -1,0 +1,14 @@
+# The dealer API and sentiment analyzer run as separate services
+database
+djangoapp/microservices
+
+# Only frontend/build and frontend/static are needed at run time
+frontend/node_modules
+frontend/src
+frontend/public
+
+# Generated inside the container by collectstatic
+static
+
+**/__pycache__
+deployment.yaml
