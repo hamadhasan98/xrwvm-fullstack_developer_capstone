@@ -39,7 +39,8 @@ docker run -d --name dealership-test -p 8001:8000 \
   -e backend_url="$BACKEND_URL" \
   -e sentiment_analyzer_url="$SENTIMENT_URL" "$REGISTRY/dealership"
 curl -fsS --retry 15 --retry-delay 2 --retry-all-errors \
-  http://localhost:8001/djangoapp/get_dealers | head -c 200; echo
+  -o /dev/null http://localhost:8001/djangoapp/get_dealers
+echo "Local test passed"
 docker rm -f dealership-test
 
 echo "== 5. Push and deploy to Kubernetes"

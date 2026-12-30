@@ -1,0 +1,2 @@
+$ curl -s -c cookies.txt -X POST -H 'Content-Type: application/json' -d '{"userName":"demo_user","password":"E8CxxJZZD3XrNZyb"}' http://localhost:8000/djangoapp/login
+{"userName": "demo_user", "status": "Authenticated"}
